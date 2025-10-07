@@ -1,70 +1,142 @@
-# Getting Started with Create React App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# Fuel Order System - Frontend
 
-## Available Scripts
+React application for managing aircraft refueling orders with real-time status tracking and airport-based filtering.
 
-In the project directory, you can run:
+## Tech Stack
 
-### `npm start`
+- React 19 (functional components + hooks)
+- Axios for HTTP client
+- Jest + React Testing Library
+- Create React App
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Project Structure
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Package | Description |
+|---------|-------------|
+| `components/` | React components for UI |
+| `services/` | API client & error handling |
+| `App.css` | Application styling |
 
-### `npm test`
+## Prerequisites
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js 16+
+- npm
+- Backend server running ([Backend Repository](https://github.com/simms11/Fuel-Order-System-Backend))
 
-### `npm run build`
+## Setup & Run
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+# Install dependencies
+npm install
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+# Start development server
+npm start
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Application runs at `http://localhost:3000`
 
-### `npm run eject`
+**Backend Configuration:**
+```javascript
+// src/services/orderService.js
+const API_BASE_URL = 'http://localhost:8080/api/orders';
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Testing
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+```bash
+# Run all tests
+npm test
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+# Run specific tests
+npm test orderForm.test.js
+npm test orderList.test.js
+npm test orderService.test.js
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+# Coverage report
+npm test -- --coverage
+```
 
-## Learn More
+**Test Coverage:**
+- Component tests: User interactions and UI behavior
+- Service tests: API integration with mocked responses
+- 24 tests covering success paths, error handling, and edge cases
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Features
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Order Creation
+- Form validation with real-time feedback
+- Loading states during submission
+- Success/error messaging
+- Automatic form reset on success
 
-### Code Splitting
+### Order Management
+- Display all orders with status indicators
+- Filter by airport ICAO code
+- Status progression: PENDING → CONFIRMED → COMPLETED
+- Error recovery with retry functionality
+- Immutable completed orders
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Validation
+- Airport ICAO: 4 uppercase letters
+- Fuel volume: positive numbers only
+- All fields required
+- Client-side input sanitization
 
-### Analyzing the Bundle Size
+## API Integration
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Backend: `http://localhost:8080/api/orders`
 
-### Making a Progressive Web App
+**Create Order:**
+```javascript
+POST /api/orders
+{
+  "tailNumber": "N12345",
+  "airportIcaoCode": "EGLL",
+  "requestedFuelVolume": 5000.0,
+  "deliveryTimeWindow": "2025-10-05 14:00 - 16:00"
+}
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+**Get Orders:**
+```javascript
+GET /api/orders
+GET /api/orders?airport=EGLL
+```
 
-### Advanced Configuration
+**Update Status:**
+```javascript
+PUT /api/orders/{id}/status
+{
+  "status": "CONFIRMED"
+}
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Architecture
 
-### Deployment
+**OrderForm Component**
+- Manages form state with React hooks
+- Handles submission and validation
+- Displays user feedback
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+**OrderList Component**
+- Fetches and displays orders
+- Manages filter state
+- Handles status updates
+- Provides error recovery
 
-### `npm run build` fails to minify
+**OrderService Layer**
+- Centralized API configuration
+- Consistent error handling
+- Request/response transformation
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Business Rules
+
+**Status Workflow:**
+- Orders progress through: PENDING → CONFIRMED → COMPLETED
+- Cannot skip states or move backwards
+- Completed orders cannot be modified
+
+**Error Handling:**
+- Validation errors show field-specific messages
+- Business logic errors provide clear explanations

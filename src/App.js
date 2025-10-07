@@ -1,25 +1,32 @@
-import logo from './logo.svg';
+import React, { useState } from 'react';
+import OrderForm from './components/orderForm';
+import OrderList from './components/orderList';
 import './App.css';
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}
+const App = () => {
+    const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+    const handleOrderCreated = () => {
+        setRefreshTrigger(prev => prev + 1);
+    };
+
+    return (
+        <div className="App">
+            <header className="app-header">
+                <h1>Aircraft Fuel Order System</h1>
+            </header>
+
+            <main className="app-main">
+                <section className="section">
+                    <OrderForm onOrderCreated={handleOrderCreated} />
+                </section>
+
+                <section className="section">
+                    <OrderList refreshTrigger={refreshTrigger} />
+                </section>
+            </main>
+        </div>
+    );
+};
 
 export default App;
